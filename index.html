@@ -29,7 +29,8 @@ button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #1a1a1a}
 #pad button{pointer-events:auto;width:72px;height:72px;border-radius:50%;font-size:30px;background:rgba(255,255,255,.85)}
 #pad #bj{font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing:1px;width:88px;height:88px;background:#ff6b5e;color:#fff;font-size:24px;-webkit-text-stroke:1px #1a1a1a}
 #pad button.on{transform:translate(2px,2px);box-shadow:1px 1px 0 #1a1a1a;filter:brightness(.9)}
-#menuBtn{position:fixed;top:10px;right:10px;z-index:3;min-height:38px;padding:0 12px;font-size:18px;background:#fff}
+#musBtn{position:fixed;top:10px;right:10px;z-index:6;min-height:38px;width:42px;font-size:20px;background:#4de1c1}#musBtn.off{background:#fff;color:#999;text-decoration:line-through}
+#menuBtn{position:fixed;top:10px;right:62px;z-index:3;min-height:38px;padding:0 12px;font-size:18px;background:#fff}
 ul{list-style:none;padding:0;margin:6px 0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 li{font-family:'Baloo 2',system-ui,sans-serif;font-weight:700;font-size:18px;background:#fff;border:2px solid #1a1a1a;border-radius:8px;padding:2px 9px}
 .row{display:flex;gap:10px;margin-top:10px}.row button{flex:1}
@@ -38,6 +39,7 @@ li{font-family:'Baloo 2',system-ui,sans-serif;font-weight:700;font-size:18px;bac
 <body>
 <canvas id="c"></canvas>
 <button id="menuBtn" class="hide" aria-label="Zum Menü">Menü</button>
+<button id="musBtn" aria-label="Musik an oder aus" aria-pressed="true">♪</button>
 <div id="pad" class="hide">
   <div><button id="bl" aria-label="Nach links">◀</button><button id="br" aria-label="Nach rechts">▶</button></div>
   <div><button id="bj" aria-label="Springen">HOPP</button></div>
@@ -84,7 +86,9 @@ function save(){try{localStorage.setItem('bibi1x1',JSON.stringify(store))}catch(
 let ac=null;
 function initAudio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();loadSnd()}catch(e){ac=null}}
 function tone(f,d,type,v,when,slide){if(!ac)return;try{const t=ac.currentTime+(when||0),o=ac.createOscillator(),g=ac.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v||.07,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.03)}catch(e){}}
-const BUF={};function loadSnd(){if(!ac||loadSnd.done)return;loadSnd.done=1;['sprung','richtig','falsch','platsch','sieg'].forEach(n=>fetch('sfx-'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(d=>{BUF[n]=d}).catch(()=>{}))}
+const BUF={};function loadSnd(){if(!ac||loadSnd.done)return;loadSnd.done=1;['sprung','richtig','falsch','platsch','sieg'].forEach(n=>fetch('sfx-'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(d=>{BUF[n]=d}).catch(()=>{}));fetch('musik.mp3').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(d=>{BUF.musik=d;setMusic()}).catch(()=>{})}
+let musicOn=store.music!==false,mSrc=null,mGain=null;
+function setMusic(){const b=$('musBtn');b.classList.toggle('off',!musicOn);b.setAttribute('aria-pressed',musicOn);if(!ac||!BUF.musik)return;if(musicOn&&!mSrc){try{mSrc=ac.createBufferSource();mGain=ac.createGain();mSrc.buffer=BUF.musik;mSrc.loop=true;mGain.gain.value=.22;mSrc.connect(mGain);mGain.connect(ac.destination);mSrc.start()}catch(e){mSrc=null}}else if(!musicOn&&mSrc){try{mSrc.stop()}catch(e){}mSrc=null}}
 function play(n,v,fb){if(ac&&BUF[n]){try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=BUF[n];g.gain.value=v;s.connect(g);g.connect(ac.destination);s.start()}catch(e){}}else fb()}
 const syn={jump:()=>tone(330,.16,'square',.05,0,660),ok:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.14,'triangle',.11,i*.07))},bad:()=>{tone(200,.25,'sawtooth',.06,0,90)},splash:()=>{tone(500,.3,'sine',.09,0,80)},win:()=>{[523,659,784,659,784,1047,1319].forEach((f,i)=>tone(f,.2,'triangle',.11,i*.12))},log:()=>tone(140,.07,'square',.05)};
 const sfx={jump:()=>play('sprung',.45,syn.jump),ok:()=>play('richtig',.7,syn.ok),bad:()=>play('falsch',.6,syn.bad),splash:()=>play('platsch',.7,syn.splash),win:()=>play('sieg',.8,syn.win),log:syn.log};
@@ -105,6 +109,7 @@ function toMenu(){state='menu';buildRows();$('start').classList.remove('hide');$
 function buildRows(){const g=$('rows');g.innerHTML='';for(let n=1;n<=10;n++){const b=document.createElement('button');b.textContent=n+'er';b.setAttribute('aria-label',n+'er-Reihe');if(store['r'+n+(mode==='m'?'':mode)]>=10)b.className='done';b.onclick=()=>{initAudio();startGame(n)};g.appendChild(b)}}
 $('mix').onclick=()=>{initAudio();startGame(0)};
 $('again').onclick=()=>{initAudio();startGame(row)};
+$('musBtn').onclick=()=>{initAudio();musicOn=!musicOn;store.music=musicOn;save();setMusic()};
 $('other').onclick=toMenu;$('menuBtn').onclick=toMenu;
 document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('#modes button').forEach(x=>x.classList.toggle('sel',x===b));buildRows()});
 buildRows();
