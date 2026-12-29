@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Bibi und das 1×1: Einmaleins lernen, kostenlos im Browser</title>
 <link rel="canonical" href="https://emilazar82.github.io/bibi-und-das-1x1/">
 <meta property="og:type" content="website"><meta property="og:locale" content="de_DE"><meta property="og:title" content="Bibi und das 1×1"><meta property="og:description" content="Superbiber Bibi springt durchs kleine Einmaleins. Lernspiel für die dritte Klasse, kostenlos im Browser."><meta property="og:url" content="https://emilazar82.github.io/bibi-und-das-1x1/"><meta property="og:image" content="https://emilazar82.github.io/bibi-und-das-1x1/vorschau.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#8fd3ff">
@@ -12,7 +12,7 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#5cc8f5;font-family:'Baloo 2',system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+canvas{position:fixed;left:0;top:env(safe-area-inset-top,0px);width:100%;height:calc(100% - env(safe-area-inset-top,0px));display:block}
 .ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:10px;background:rgba(20,30,80,.55);z-index:5;text-align:center}
 .hide{display:none!important}
 .card{background:#fff8dc;border:4px solid #1a1a1a;border-radius:18px;box-shadow:7px 7px 0 #1a1a1a;padding:16px 18px;width:min(440px,100%);max-height:100%}
@@ -39,13 +39,13 @@ button:disabled{background:#d8d8d8!important;color:#888!important;box-shadow:non
 #endStars{font-size:34px;letter-spacing:4px;color:#e0a100}
 @media (max-height:520px){h1{display:none}#mapCard{width:min(720px,100%)}#levels{grid-template-columns:repeat(6,minmax(0,1fr))}#extras{grid-template-columns:repeat(6,minmax(0,1fr))}#extras button{font-size:14px;padding-inline:4px}#stPic{width:90px;height:90px}#albGrid{grid-template-columns:repeat(12,1fr)}#levels button{min-height:48px;font-size:14px}.card{padding:10px 14px}}
 .red{background:#ff6b5e}
-#pad{position:fixed;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;padding:0 16px;z-index:3;pointer-events:none}
+#pad{position:fixed;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));z-index:3;pointer-events:none}
 #pad div{display:flex;gap:12px}
 #pad button{pointer-events:auto;width:72px;height:72px;border-radius:50%;font-size:30px;background:rgba(255,255,255,.85)}
 #pad #bj{font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing:1px;width:88px;height:88px;background:#ff6b5e;color:#fff;font-size:24px;-webkit-text-stroke:1px #1a1a1a}
 #pad button.on{transform:translate(2px,2px);box-shadow:1px 1px 0 #1a1a1a;filter:brightness(.9)}
-#musBtn{position:fixed;top:10px;right:10px;z-index:6;min-height:38px;width:42px;font-size:20px;background:#4de1c1}#musBtn.off{background:#fff;color:#999;text-decoration:line-through}
-#menuBtn{position:fixed;top:10px;right:62px;z-index:3;min-height:38px;padding:0 12px;font-size:18px;background:#fff}
+#musBtn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:max(10px,env(safe-area-inset-right,0px));z-index:6;min-height:38px;width:42px;font-size:20px;background:#4de1c1}#musBtn.off{background:#fff;color:#999;text-decoration:line-through}
+#menuBtn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:calc(52px + max(10px,env(safe-area-inset-right,0px)));z-index:3;min-height:38px;padding:0 12px;font-size:18px;background:#fff}
 ul{list-style:none;padding:0;margin:6px 0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 li{font-family:'Baloo 2',system-ui,sans-serif;font-weight:700;font-size:18px;background:#fff;border:2px solid #1a1a1a;border-radius:8px;padding:2px 9px}
 .row{display:flex;gap:10px;margin-top:10px}.row button{flex:1}
@@ -100,7 +100,7 @@ const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
 const INK='#1a1a1a',FONT='Bangers, Impact, sans-serif',NUM='"Baloo 2", system-ui, sans-serif';
 let W,H,S,VW,VH,GY,dpr;
-function resize(){dpr=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;S=Math.min(W/430,H/500);VW=W/S;VH=H/S;GY=VH-Math.max(175,VH*0.32);}
+function resize(){dpr=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=cv.clientHeight||innerHeight;cv.width=W*dpr;cv.height=H*dpr;S=Math.min(W/430,H/500);VW=W/S;VH=H/S;GY=VH-Math.max(175,VH*0.32);}
 addEventListener('resize',resize);resize();
 
 const SEGW=780,GAP=235,SPEED=235,GRAV=1900,JUMP=730;
@@ -378,5 +378,6 @@ function frame(t){const dt=Math.min(.033,(t-lastT)/1000||0);lastT=t;
 if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
 requestAnimationFrame(frame);
 </script>
+<script defer src="/heim.js"></script>
 </body>
 </html>
