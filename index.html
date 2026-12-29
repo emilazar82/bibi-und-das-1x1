@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Bibi und das 1×1</title>
+<title>Bibi und das 1×1: Einmaleins lernen, kostenlos im Browser</title>
+<link rel="canonical" href="https://emilazar82.github.io/bibi-und-das-1x1/">
+<meta property="og:type" content="website"><meta property="og:locale" content="de_DE"><meta property="og:title" content="Bibi und das 1×1"><meta property="og:description" content="Superbiber Bibi springt durchs kleine Einmaleins. Lernspiel für die dritte Klasse, kostenlos im Browser."><meta property="og:url" content="https://emilazar82.github.io/bibi-und-das-1x1/"><meta property="og:image" content="https://emilazar82.github.io/bibi-und-das-1x1/vorschau.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#8fd3ff">
+<link rel="manifest" href="app.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="symbol-192.png"><link rel="apple-touch-icon" href="symbol-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bibi und das 1×1"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="Comic-Jump-and-Run zum Üben von Malnehmen und Teilen im kleinen Einmaleins: Superbiber Bibi baut Brücken mit den richtigen Ergebnissen.">
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Baloo+2:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -129,6 +132,7 @@ let ac=null;
 function initAudio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();loadSnd()}catch(e){ac=null}}
 function tone(f,d,type,v,when,slide){if(!ac)return;try{const t=ac.currentTime+(when||0),o=ac.createOscillator(),g=ac.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v||.07,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.03)}catch(e){}}
 const BUF={};function loadSnd(){if(!ac||loadSnd.done)return;loadSnd.done=1;['sprung','richtig','falsch','platsch','sieg'].forEach(n=>fetch('sfx-'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(d=>{BUF[n]=d}).catch(()=>{}));fetch('musik.mp3').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(d=>{BUF.musik=d;setMusic()}).catch(()=>{})}
+document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
 let musicOn=store.music!==false,mSrc=null,mGain=null;
 function setMusic(){const b=$('musBtn');b.classList.toggle('off',!musicOn);b.setAttribute('aria-pressed',musicOn);if(!ac||!BUF.musik)return;if(musicOn&&!mSrc){try{mSrc=ac.createBufferSource();mGain=ac.createGain();mSrc.buffer=BUF.musik;mSrc.loop=true;mGain.gain.value=.22;mSrc.connect(mGain);mGain.connect(ac.destination);mSrc.start()}catch(e){mSrc=null}}else if(!musicOn&&mSrc){try{mSrc.stop()}catch(e){}mSrc=null}}
 function play(n,v,fb){if(ac&&BUF[n]){try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=BUF[n];g.gain.value=v;s.connect(g);g.connect(ac.destination);s.start()}catch(e){}}else fb()}

@@ -1,0 +1,23 @@
+{
+ "name": "Bibi und das 1×1",
+ "short_name": "Bibi und das 1×1",
+ "description": "Superbiber Bibi springt durchs kleine Einmaleins. Lernspiel für die dritte Klasse, kostenlos im Browser.",
+ "lang": "de",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "background_color": "#8fd3ff",
+ "theme_color": "#8fd3ff",
+ "icons": [
+  {
+   "src": "symbol-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "symbol-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
